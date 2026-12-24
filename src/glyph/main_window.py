@@ -64,6 +64,8 @@ class MainWindow(QMainWindow):
         self._job: MediaJob | None = None
         self._plate: QPixmap | None = None
         self._opened_at = datetime.now()
+        self._export_dir: Path | None = None
+        self._launch_path: Path | None = None
 
         toolbar = QToolBar()
         toolbar.setMovable(False)
@@ -132,7 +134,10 @@ class MainWindow(QMainWindow):
                 self._load_preset(str(preset_path))
         if launch.shot is not None:
             self._on_shot(launch.shot)
+        if launch.export_dir:
+            self._export_dir = Path(launch.export_dir)
         if launch.path:
+            self._launch_path = Path(launch.path)
             try:
                 files = collect_input(Path(launch.path))
             except (OSError, ValueError) as exc:
@@ -243,9 +248,21 @@ class MainWindow(QMainWindow):
         still = self._job.kind == "still"
         if still:
             name = f"{self._job.first.stem}.png"
+            suggested = self._job.first.with_name(name)
         else:
-            name = f"{_safe_filename(self._preset.tokens.get('shot', '')) or self._job.first.stem}.mp4"
-        suggested = self._job.first.with_name(name)
+            shot = _safe_filename(self._preset.tokens.get("shot", ""))
+            if self._export_dir is not None:
+                take = (
+                    self._launch_path.name
+                    if self._launch_path is not None
+                    else self._job.first.parent.name
+                )
+                name = f"{shot or self._job.first.stem}_{take}.mp4"
+                self._export_dir.mkdir(parents=True, exist_ok=True)
+                suggested = self._export_dir / name
+            else:
+                name = f"{shot or self._job.first.stem}.mp4"
+                suggested = self._job.first.with_name(name)
         path, _ = QFileDialog.getSaveFileName(
             self,
             "Export",
