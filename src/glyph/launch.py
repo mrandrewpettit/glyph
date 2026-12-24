@@ -9,6 +9,7 @@ class LaunchArgs:
     path: str | None = None
     shot: str | None = None
     preset: str | None = None
+    export_dir: str | None = None
 
 
 def parse_launch(argv: list[str]) -> tuple[LaunchArgs, list[str]]:
@@ -31,11 +32,20 @@ def parse_launch(argv: list[str]) -> tuple[LaunchArgs, list[str]]:
         "-p",
         help="Preset name (e.g. prorigs) or path to a .json file.",
     )
+    parser.add_argument(
+        "--export-dir",
+        help="Folder the Export dialog starts in.",
+    )
     args, rest = parser.parse_known_args(argv[1:])
     positionals, qt_rest = _split_positionals(rest)
     path = args.input or (positionals[0] if positionals else None)
     program = argv[0] if argv else "glyph"
-    return LaunchArgs(path=path, shot=args.shot, preset=args.preset), [
+    return LaunchArgs(
+        path=path,
+        shot=args.shot,
+        preset=args.preset,
+        export_dir=args.export_dir,
+    ), [
         program,
         *qt_rest,
     ]

@@ -23,6 +23,21 @@ def test_parse_launch_maya_style() -> None:
     assert launch.path == r"D:\playblasts\sh010"
     assert launch.shot == "ep01_sh010"
     assert launch.preset == "prorigs"
+    assert launch.export_dir is None
+    assert qt == ["glyph"]
+
+
+def test_parse_launch_export_dir() -> None:
+    launch, qt = parse_launch(
+        [
+            "glyph",
+            r"D:\playblasts\sh010",
+            "--export-dir",
+            r"D:\exports\sh010",
+        ]
+    )
+    assert launch.path == r"D:\playblasts\sh010"
+    assert launch.export_dir == r"D:\exports\sh010"
     assert qt == ["glyph"]
 
 

@@ -35,6 +35,7 @@ Glyph.bat --input "D:\stills\hero.png" --shot ep01_sh010 --preset prorigs
 
 - `--shot` / `-s` — shot name
 - `--preset` / `-p` — preset name or path to a `.json` file
+- `--export-dir` — folder the Export dialog starts in
 - Path — a still, or a folder of frames
 
 ## Tests
